@@ -1,0 +1,26 @@
+{
+  "name": "comic-reader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static client-side CBZ, CBR, CB7, CBT, PDF comic & manga reader optimized for desktop, mobile, and low browser memory",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@zip.js/zip.js": "^2.7.57",
+    "libarchive.js": "^2.0.2",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vite-plugin-static-copy": "^2.2.0",
+    "vitest": "^2.1.8"
+  }
+}
