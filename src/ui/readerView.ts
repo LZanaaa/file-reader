@@ -130,8 +130,8 @@ export class ReaderView {
           <div class="stage-loading hidden" id="stage-loading">
             <div class="spinner"></div>
           </div>
-          <button class="nav-arrow nav-arrow-left desktop-only" id="btn-nav-left" aria-label="Previous">${icons.back}</button>
-          <button class="nav-arrow nav-arrow-right desktop-only" id="btn-nav-right" aria-label="Next">${icons.next}</button>
+          <button class="nav-arrow nav-arrow-left desktop-only" id="btn-nav-left" aria-label="${this.t('prevLabel')}">${icons.back}</button>
+          <button class="nav-arrow nav-arrow-right desktop-only" id="btn-nav-right" aria-label="${this.t('nextLabel')}">${icons.next}</button>
         </main>
 
         <footer class="reader-bottombar">
@@ -652,19 +652,33 @@ export class ReaderView {
     }
   };
 
+  private formatBackend(backend: ExtractionProgress['backend']): string {
+    switch (backend) {
+      case 'direct':
+        return this.t('backendDirect');
+      case 'opfs':
+        return this.t('backendOpfs');
+      case 'indexeddb':
+        return this.t('backendIdb');
+      case 'memory':
+        return this.t('backendMemory');
+      case 'pdf-range':
+        return this.t('backendPdf');
+    }
+  }
+
   private subscribeExtractionProgress(): void {
     const update = (p: ExtractionProgress) => {
       if (this.destroyed) return;
       if (p.done) {
-        const label = p.backend === 'direct' ? 'CBZ/Direct' : p.backend.toUpperCase();
-        this.progressPillEl.textContent = this.t('extractingDone', { backend: label });
-        this.progressPillEl.classList.add('done');
+        this.progressPillEl.textContent = '';
+        this.progressPillEl.classList.add('hidden');
       } else {
         this.progressPillEl.textContent = this.t('extractingProgress', {
           extracted: p.extracted,
           total: p.total,
         });
-        this.progressPillEl.classList.remove('done');
+        this.progressPillEl.classList.remove('hidden');
       }
       this.updateMemoryDiagnostics();
     };
@@ -978,7 +992,7 @@ export class ReaderView {
     const p = this.comic.getProgress();
     const ramMb = (this.pageCache.totalBytes / (1024 * 1024)).toFixed(1);
     this.cacheDiagEl.textContent = this.t('cacheStatusLine', {
-      backend: p.backend.toUpperCase(),
+      backend: this.formatBackend(p.backend),
       ramPages: this.pageCache.size,
       ramMb,
     });

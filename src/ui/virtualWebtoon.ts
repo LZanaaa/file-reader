@@ -196,7 +196,7 @@ export class VirtualWebtoonController {
         if (!slot.querySelector('img')) {
           const img = document.createElement('img');
           img.className = 'wt-img';
-          img.alt = `Page ${index + 1}`;
+          img.alt = String(index + 1);
           img.decoding = 'async';
           img.src = cached.url;
           img.addEventListener('load', () => {

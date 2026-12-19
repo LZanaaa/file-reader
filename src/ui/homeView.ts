@@ -76,15 +76,9 @@ export class HomeView {
     this.root.innerHTML = `
       <div class="home-shell" id="drop-zone">
         <header class="home-header">
-          <div class="brand">
-            <span class="brand-logo">${icons.book}</span>
-            <div>
-              <div class="brand-name">KomaReader</div>
-              <div class="brand-tag">${this.t('appTagline')}</div>
-            </div>
-          </div>
+          <div class="brand-name">KomaReader</div>
           <div class="header-actions">
-            <button class="chip-btn" id="btn-home-clear-cache" title="${this.t('clearCacheBtn')}">${icons.trash}</button>
+            <button class="chip-btn" id="btn-home-clear-cache" title="${this.t('clearCacheBtn')}" aria-label="${this.t('clearCacheBtn')}">${icons.trash}</button>
             <div class="lang-switch">
               <button class="chip-btn ${this.settings.language === 'it' ? 'active' : ''}" data-lang="it">IT</button>
               <button class="chip-btn ${this.settings.language === 'en' ? 'active' : ''}" data-lang="en">EN</button>
@@ -93,17 +87,16 @@ export class HomeView {
         </header>
 
         <main class="home-main">
-          <section class="hero-card">
-            <h1>${this.t('heroTitle')}</h1>
-            <p class="hero-sub">${this.t('heroSubtitle')}</p>
+          <section class="drop-panel">
+            <p class="drop-hint">${this.t('dropHint')}</p>
 
             <div class="cta-row">
               <button class="primary-btn" id="btn-open-file">${icons.file}<span>${this.t('openFileBtn')}</span></button>
               <button class="secondary-btn" id="btn-open-folder">${icons.folder}<span>${this.t('openFolderBtn')}</span></button>
             </div>
 
-            <div class="drop-hint">${this.t('dropHint')}</div>
-            <div class="format-badges">${this.t('supportedBadges')}</div>
+            <div class="format-list">${this.t('supportedFormats')}</div>
+            <div class="local-note">${this.t('localNote')}</div>
 
             <div class="status-banner hidden" id="home-status-banner"></div>
           </section>
@@ -116,7 +109,6 @@ export class HomeView {
           </section>
         </main>
 
-        <!-- Deliberately omit restrictive accept="" so iOS/Android file pickers never grey out .cbr/.cbz -->
         <input type="file" id="input-file" multiple class="sr-only" />
         <input type="file" id="input-folder" webkitdirectory directory multiple class="sr-only" />
       </div>
@@ -200,7 +192,7 @@ export class HomeView {
             multiple: true,
             types: [
               {
-                description: 'Comics & Archives',
+                description: 'CBZ, CBR, CB7, CBT, PDF, Images',
                 accept: {
                   'application/octet-stream': ['.cbz', '.cbr', '.cb7', '.cbt', '.zip', '.rar', '.7z', '.tar', '.pdf'],
                   'application/pdf': ['.pdf'],

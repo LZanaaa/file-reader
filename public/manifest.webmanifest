@@ -1,12 +1,12 @@
 {
-  "name": "KomaReader — Lettore CBZ / CBR / PDF",
+  "name": "KomaReader",
   "short_name": "KomaReader",
-  "description": "Lettore statico di fumetti e manga (.cbr, .cbz, .cb7, .cbt, .pdf) ottimizzato per smartphone e desktop.",
+  "description": "Lettura locale di file .cbz, .cbr, .cb7, .cbt, .pdf e immagini.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0d12",
-  "theme_color": "#0b0d12",
+  "background_color": "#111214",
+  "theme_color": "#111214",
   "orientation": "any",
   "icons": [
     {

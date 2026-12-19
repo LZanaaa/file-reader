@@ -1,9 +1,9 @@
 {
-  "name": "comic-reader",
+  "name": "file-reader",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Static client-side CBZ, CBR, CB7, CBT, PDF comic & manga reader optimized for desktop, mobile, and low browser memory",
+  "description": "Static reader for .cbz, .cbr, .cb7, .cbt, .pdf and image files",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

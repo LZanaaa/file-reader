@@ -31,7 +31,6 @@ function showLoadingOverlay(show: boolean): void {
     overlay.innerHTML = `
       <div class="spinner"></div>
       <div>${translate(settings.language, 'loadingTitle')}</div>
-      <div style="font-size:0.82rem;color:var(--muted)">${translate(settings.language, 'loadingScanning')}</div>
     `;
     document.body.appendChild(overlay);
   }
