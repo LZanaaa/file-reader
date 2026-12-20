@@ -8,9 +8,11 @@ import type {
 import { detectDefaultMemoryProfile, isMobileLikeDevice } from '../memory/imageOptimizer';
 
 export type AppLanguage = 'it' | 'en';
+export type AppTheme = 'dark' | 'light';
 
 export interface UserSettings {
   language: AppLanguage;
+  theme: AppTheme;
   readingMode: ReadingMode;
   direction: ReadingDirection;
   fitMode: FitMode;
@@ -43,6 +45,7 @@ export function getDefaultSettings(): UserSettings {
   const profile = detectDefaultMemoryProfile();
   return {
     language: 'it',
+    theme: 'dark',
     readingMode: mobile ? 'single' : 'single',
     direction: 'ltr',
     fitMode: mobile ? 'width' : 'contain',

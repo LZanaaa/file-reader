@@ -3,6 +3,7 @@ import { openComicFromFiles } from './archive/openComic';
 import { translate } from './i18n/translations';
 import { getTargetMaxImageWidth } from './memory/imageOptimizer';
 import { getRecentComic, loadSettings, type UserSettings } from './storage/progressStore';
+import { applyTheme } from './theme';
 import './styles/main.css';
 import { HomeView } from './ui/homeView';
 import { ReaderView } from './ui/readerView';
@@ -99,5 +100,6 @@ async function handleOpenFiles(files: File[], explicitResumePage?: number): Prom
   }
 }
 
+applyTheme(settings.theme);
 registerServiceWorker();
 showHome();

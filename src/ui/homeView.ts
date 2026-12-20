@@ -8,9 +8,11 @@ import {
   saveFileHandle,
   saveSettings,
   type AppLanguage,
+  type AppTheme,
   type RecentComicRecord,
   type UserSettings,
 } from '../storage/progressStore';
+import { applyTheme } from '../theme';
 import { icons } from './icons';
 
 export interface HomeViewOptions {
@@ -70,44 +72,100 @@ export class HomeView {
     banner.classList.add(this.statusIsError ? 'is-error' : 'is-info');
   }
 
+  private renderGeometricPoster(): string {
+    return `
+      <svg class="swiss-poster" viewBox="0 0 240 240" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <!-- Base grid subdivisions -->
+        <rect x="0" y="0" width="240" height="240" fill="var(--surface)" />
+        <line x1="60" y1="0" x2="60" y2="240" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="120" y1="0" x2="120" y2="240" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="180" y1="0" x2="180" y2="240" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="0" y1="60" x2="240" y2="60" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="0" y1="120" x2="240" y2="120" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="0" y1="180" x2="240" y2="180" stroke="var(--grid-line)" stroke-width="1" />
+
+        <!-- Bauhaus / Swiss interlocking primitives -->
+        <rect x="0" y="0" width="120" height="120" fill="var(--text)" />
+        <path d="M0,120 A120,120 0 0,1 120,0 L120,120 Z" fill="var(--accent)" />
+        <circle cx="180" cy="60" r="36" fill="none" stroke="var(--text)" stroke-width="10" />
+        <rect x="120" y="120" width="120" height="120" fill="var(--ink-block)" />
+        <circle cx="180" cy="180" r="30" fill="var(--bg)" />
+        <polygon points="0,120 120,240 0,240" fill="var(--text)" />
+        <line x1="0" y1="120" x2="120" y2="240" stroke="var(--accent)" stroke-width="5" />
+        <rect x="172" y="172" width="16" height="16" fill="var(--accent)" />
+      </svg>
+      <svg class="swiss-poster-mobile" viewBox="0 0 360 72" aria-hidden="true" preserveAspectRatio="none">
+        <rect x="0" y="0" width="360" height="72" fill="var(--surface)" />
+        <rect x="0" y="0" width="72" height="72" fill="var(--text)" />
+        <path d="M0,72 A72,72 0 0,1 72,0 L72,72 Z" fill="var(--accent)" />
+        <line x1="144" y1="0" x2="144" y2="72" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="216" y1="0" x2="216" y2="72" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="288" y1="0" x2="288" y2="72" stroke="var(--grid-line)" stroke-width="1" />
+        <circle cx="108" cy="36" r="18" fill="none" stroke="var(--text)" stroke-width="6" />
+        <polygon points="144,0 216,72 144,72" fill="var(--text)" />
+        <rect x="216" y="0" width="72" height="72" fill="var(--ink-block)" />
+        <rect x="242" y="26" width="20" height="20" fill="var(--accent)" />
+        <circle cx="324" cy="36" r="22" fill="var(--accent)" />
+      </svg>
+    `;
+  }
+
   render(): void {
     const recents = loadRecentComics();
+    const isLight = this.settings.theme === 'light';
+    const exts = ['.cbz', '.cbr', '.cb7', '.cbt', '.pdf', '.zip', '.rar', '.7z', '.tar', 'img'];
 
     this.root.innerHTML = `
       <div class="home-shell" id="drop-zone">
-        <header class="home-header">
-          <div class="brand-name">KomaReader</div>
-          <div class="header-actions">
-            <button class="chip-btn" id="btn-home-clear-cache" title="${this.t('clearCacheBtn')}" aria-label="${this.t('clearCacheBtn')}">${icons.trash}</button>
-            <div class="lang-switch">
-              <button class="chip-btn ${this.settings.language === 'it' ? 'active' : ''}" data-lang="it">IT</button>
-              <button class="chip-btn ${this.settings.language === 'en' ? 'active' : ''}" data-lang="en">EN</button>
+        <div class="swiss-frame">
+          <header class="home-header">
+            <div class="brand-cell">
+              <span class="brand-dot" aria-hidden="true"></span>
+              <span class="brand-name">KomaReader</span>
             </div>
-          </div>
-        </header>
-
-        <main class="home-main">
-          <section class="drop-panel">
-            <p class="drop-hint">${this.t('dropHint')}</p>
-
-            <div class="cta-row">
-              <button class="primary-btn" id="btn-open-file">${icons.file}<span>${this.t('openFileBtn')}</span></button>
-              <button class="secondary-btn" id="btn-open-folder">${icons.folder}<span>${this.t('openFolderBtn')}</span></button>
+            <div class="header-actions">
+              <button class="cell-btn" id="btn-home-theme" title="${this.t('toggleTheme')}" aria-label="${this.t('toggleTheme')}">${isLight ? icons.moon : icons.sun}</button>
+              <button class="cell-btn" id="btn-home-clear-cache" title="${this.t('clearCacheBtn')}" aria-label="${this.t('clearCacheBtn')}">${icons.trash}</button>
+              <button class="cell-btn lang-cell ${this.settings.language === 'it' ? 'active' : ''}" data-lang="it">IT</button>
+              <button class="cell-btn lang-cell ${this.settings.language === 'en' ? 'active' : ''}" data-lang="en">EN</button>
             </div>
+          </header>
 
-            <div class="format-list">${this.t('supportedFormats')}</div>
-            <div class="local-note">${this.t('localNote')}</div>
+          <main class="home-main">
+            <section class="drop-grid">
+              <div class="drop-panel">
+                <div class="section-index">01</div>
+                <p class="drop-hint">${this.t('dropHint')}</p>
 
-            <div class="status-banner hidden" id="home-status-banner"></div>
-          </section>
+                <div class="cta-row">
+                  <button class="primary-btn" id="btn-open-file">${icons.file}<span>${this.t('openFileBtn')}</span></button>
+                  <button class="secondary-btn" id="btn-open-folder">${icons.folder}<span>${this.t('openFolderBtn')}</span></button>
+                </div>
 
-          <section class="recents-section">
-            <h2>${this.t('recentTitle')}</h2>
-            <div class="recents-list" id="recents-list">
-              ${recents.length === 0 ? `<div class="recents-empty">${this.t('recentEmpty')}</div>` : ''}
-            </div>
-          </section>
-        </main>
+                <div class="ext-matrix" aria-label="${this.t('supportedFormats')}">
+                  ${exts.map((ext) => `<span class="ext-cell">${ext}</span>`).join('')}
+                </div>
+                <div class="local-note">${this.t('localNote')}</div>
+
+                <div class="status-banner hidden" id="home-status-banner"></div>
+              </div>
+
+              <div class="poster-cell">
+                ${this.renderGeometricPoster()}
+              </div>
+            </section>
+
+            <section class="recents-section">
+              <div class="recents-header">
+                <span class="section-index-inline">02</span>
+                <h2>${this.t('recentTitle')}</h2>
+              </div>
+              <div class="recents-list" id="recents-list">
+                ${recents.length === 0 ? `<div class="recents-empty">${this.t('recentEmpty')}</div>` : ''}
+              </div>
+            </section>
+          </main>
+        </div>
 
         <input type="file" id="input-file" multiple class="sr-only" />
         <input type="file" id="input-folder" webkitdirectory directory multiple class="sr-only" />
@@ -124,11 +182,13 @@ export class HomeView {
     if (!listEl || recents.length === 0) return;
 
     listEl.innerHTML = '';
-    for (const item of recents) {
+    recents.forEach((item, idx) => {
       const pct = item.totalPages > 0 ? Math.round(((item.currentPage + 1) / item.totalPages) * 100) : 0;
+      const num = String(idx + 1).padStart(2, '0');
       const card = document.createElement('div');
       card.className = 'recent-card';
       card.innerHTML = `
+        <span class="recent-num">${num}</span>
         <button class="recent-main" data-id="${item.id}">
           <span class="format-tag">${item.format.toUpperCase()}</span>
           <div class="recent-info">
@@ -137,7 +197,7 @@ export class HomeView {
             <div class="recent-bar"><div class="recent-bar-fill" style="width:${pct}%"></div></div>
           </div>
         </button>
-        <button class="icon-btn recent-del" title="${this.t('removeRecent')}" aria-label="${this.t('removeRecent')}">${icons.close}</button>
+        <button class="cell-btn recent-del" title="${this.t('removeRecent')}" aria-label="${this.t('removeRecent')}">${icons.close}</button>
       `;
 
       card.querySelector('.recent-main')?.addEventListener('click', () => this.reopenRecent(item));
@@ -148,7 +208,7 @@ export class HomeView {
       });
 
       listEl.appendChild(card);
-    }
+    });
   }
 
   private async reopenRecent(item: RecentComicRecord): Promise<void> {
@@ -237,12 +297,21 @@ export class HomeView {
       if (files.length > 0) this.onOpenFiles(files);
     });
 
+    this.root.querySelector('#btn-home-theme')?.addEventListener('click', () => {
+      const nextTheme: AppTheme = this.settings.theme === 'light' ? 'dark' : 'light';
+      this.settings.theme = nextTheme;
+      applyTheme(nextTheme);
+      saveSettings(this.settings);
+      this.onSettingsChanged({ ...this.settings });
+      this.render();
+    });
+
     this.root.querySelector('#btn-home-clear-cache')?.addEventListener('click', async () => {
       await spillStore.clearAll();
       this.showInfo(this.t('cacheCleared'));
     });
 
-    this.root.querySelectorAll('.lang-switch button').forEach((btn) => {
+    this.root.querySelectorAll('.lang-cell').forEach((btn) => {
       btn.addEventListener('click', () => {
         const lang = btn.getAttribute('data-lang') as AppLanguage;
         this.settings.language = lang;

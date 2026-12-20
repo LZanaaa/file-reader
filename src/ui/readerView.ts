@@ -13,8 +13,10 @@ import {
   saveSettings,
   upsertRecentComic,
   type AppLanguage,
+  type AppTheme,
   type UserSettings,
 } from '../storage/progressStore';
+import { applyTheme } from '../theme';
 import { icons } from './icons';
 import { VirtualWebtoonController } from './virtualWebtoon';
 
@@ -176,7 +178,7 @@ export class ReaderView {
       </div>
       <div class="drawer-body">
         <div class="setting-group">
-          <label>${this.t('settingMode')}</label>
+          <label><span class="idx">01</span> ${this.t('settingMode')}</label>
           <div class="segmented" data-setting="readingMode">
             <button data-val="single" class="${s.readingMode === 'single' ? 'active' : ''}">${this.t('modeSingle')}</button>
             <button data-val="double" class="${s.readingMode === 'double' ? 'active' : ''}">${this.t('modeDouble')}</button>
@@ -185,7 +187,7 @@ export class ReaderView {
         </div>
 
         <div class="setting-group">
-          <label>${this.t('settingDirection')}</label>
+          <label><span class="idx">02</span> ${this.t('settingDirection')}</label>
           <div class="segmented" data-setting="direction">
             <button data-val="ltr" class="${s.direction === 'ltr' ? 'active' : ''}">${this.t('directionLtr')}</button>
             <button data-val="rtl" class="${s.direction === 'rtl' ? 'active' : ''}">${this.t('directionRtl')}</button>
@@ -193,7 +195,7 @@ export class ReaderView {
         </div>
 
         <div class="setting-group">
-          <label>${this.t('settingFit')}</label>
+          <label><span class="idx">03</span> ${this.t('settingFit')}</label>
           <select id="select-fit" class="select-input">
             <option value="contain" ${s.fitMode === 'contain' ? 'selected' : ''}>${this.t('fitContain')}</option>
             <option value="width" ${s.fitMode === 'width' ? 'selected' : ''}>${this.t('fitWidth')}</option>
@@ -210,7 +212,7 @@ export class ReaderView {
         <hr class="drawer-divider" />
 
         <div class="setting-group">
-          <label>${this.t('settingMemoryProfile')}</label>
+          <label><span class="idx">04</span> ${this.t('settingMemoryProfile')}</label>
           <select id="select-memory" class="select-input">
             <option value="eco" ${s.memoryProfile === 'eco' ? 'selected' : ''}>${this.t('memEco')}</option>
             <option value="balanced" ${s.memoryProfile === 'balanced' ? 'selected' : ''}>${this.t('memBalanced')}</option>
@@ -232,7 +234,15 @@ export class ReaderView {
         <hr class="drawer-divider" />
 
         <div class="setting-group">
-          <label>${this.t('settingLanguage')}</label>
+          <label><span class="idx">05</span> ${this.t('settingTheme')}</label>
+          <div class="segmented" data-setting="theme">
+            <button data-val="dark" class="${s.theme === 'dark' ? 'active' : ''}">${this.t('themeDark')}</button>
+            <button data-val="light" class="${s.theme === 'light' ? 'active' : ''}">${this.t('themeLight')}</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label><span class="idx">06</span> ${this.t('settingLanguage')}</label>
           <div class="segmented" data-setting="language">
             <button data-val="it" class="${s.language === 'it' ? 'active' : ''}">Italiano</button>
             <button data-val="en" class="${s.language === 'en' ? 'active' : ''}">English</button>
@@ -257,6 +267,8 @@ export class ReaderView {
           this.setReadingMode(val as ReadingMode);
         } else if (group === 'direction') {
           this.setDirection(val as ReadingDirection);
+        } else if (group === 'theme') {
+          this.setTheme(val as AppTheme);
         } else if (group === 'language') {
           this.setLanguage(val as AppLanguage);
         }
@@ -954,6 +966,13 @@ export class ReaderView {
     if (this.settings.readingMode !== 'webtoon') {
       this.renderPagedView();
     }
+  }
+
+  private setTheme(theme: AppTheme): void {
+    this.settings.theme = theme;
+    applyTheme(theme);
+    this.persistSettings();
+    this.renderSettingsDrawer();
   }
 
   private setLanguage(lang: AppLanguage): void {
